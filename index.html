@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10251d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="French Voice" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>French Pronunciation Coach</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110d;
+      --panel: rgba(18, 38, 30, 0.92);
+      --panel-2: rgba(26, 51, 41, 0.85);
+      --text: #f4fff9;
+      --muted: #a8c7b8;
+      --accent: #61e6a8;
+      --accent-2: #b6ffd8;
+      --danger: #ff8f8f;
+      --line: rgba(255,255,255,.10);
+      --shadow: 0 18px 50px rgba(0,0,0,.32);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(97,230,168,.15), transparent 34%),
+        linear-gradient(180deg, #0c1d16 0%, var(--bg) 55%);
+      color: var(--text);
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(26px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    button, textarea, input, select { font: inherit; }
+
+    .app {
+      width: min(100%, 920px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 18px 4px 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 4rem);
+      line-height: .96;
+      letter-spacing: -.055em;
+    }
+
+    .sub {
+      max-width: 680px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .grid.two { grid-template-columns: 1.2fr .8fr; }
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      letter-spacing: -.01em;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 132px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      padding: 15px;
+      outline: none;
+      line-height: 1.55;
+      font-size: 1.04rem;
+    }
+
+    textarea:focus, select:focus, input:focus {
+      border-color: rgba(97,230,168,.72);
+      box-shadow: 0 0 0 4px rgba(97,230,168,.10);
+    }
+
+    .toolbar, .record-row, .compare-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 15px;
+      padding: 11px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .12s ease, opacity .12s ease, background .12s ease;
+    }
+
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+
+    .primary {
+      background: var(--accent);
+      color: #082017;
+    }
+
+    .secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .danger {
+      background: rgba(255,143,143,.12);
+      color: #ffd8d8;
+      border: 1px solid rgba(255,143,143,.25);
+    }
+
+    .wide { flex: 1 1 170px; }
+
+    .settings {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.2);
+      color: var(--text);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .range-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] { accent-color: var(--accent); }
+    .rate-value {
+      width: 48px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+
+    .status.good { color: var(--accent-2); }
+    .status.bad { color: #ffc0c0; }
+
+    .recording-light {
+      display: none;
+      width: 10px;
+      height: 10px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: #ff5d5d;
+      box-shadow: 0 0 0 0 rgba(255,93,93,.65);
+      animation: pulse 1.25s infinite;
+      vertical-align: middle;
+    }
+
+    .recording .recording-light { display: inline-block; }
+
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 10px rgba(255,93,93,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,93,93,0); }
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .empty {
+      padding: 24px 14px;
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 17px;
+      color: var(--muted);
+    }
+
+    .phrase-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 11px;
+      align-items: start;
+      padding: 13px;
+      border-radius: 17px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid var(--line);
+    }
+
+    .phrase-item.done .phrase-text {
+      text-decoration: line-through;
+      opacity: .55;
+    }
+
+    .phrase-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+
+    .phrase-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.42;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      min-height: 38px;
+      min-width: 42px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .mini {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .privacy {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .83rem;
+      line-height: 1.45;
+    }
+
+    .privacy strong { color: var(--text); }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,.025);
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    details ol {
+      margin: 0;
+      padding: 0 30px 18px 36px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 18px 4px 4px;
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    .countdown {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 50;
+    }
+
+    .countdown.show { display: grid; }
+
+    .countdown-number {
+      font-size: min(38vw, 180px);
+      font-weight: 900;
+      color: var(--accent);
+      text-shadow: 0 18px 60px rgba(97,230,168,.28);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(24px);
+      width: min(calc(100% - 28px), 520px);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #effff6;
+      color: #0c271c;
+      box-shadow: var(--shadow);
+      font-weight: 750;
+      opacity: 0;
+      pointer-events: none;
+      transition: .22s ease;
+      z-index: 80;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">Private • No account • iPhone friendly</p>
+      <h1>French Pronunciation Coach</h1>
+      <p class="sub">
+        Paste a French phrase, hear the iPhone French voice, record yourself,
+        then play both versions to compare your rhythm, vowels, and liaison.
+      </p>
+    </header>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>1. Your French phrase</h2>
+        <label class="label" for="phraseInput">Paste or type here</label>
+        <textarea id="phraseInput" lang="fr" autocapitalize="sentences" spellcheck="true"
+          placeholder="Example: Je voudrais un café, s’il vous plaît."></textarea>
+
+        <div class="toolbar">
+          <button id="speakBtn" class="primary wide" type="button">▶ Hear French</button>
+          <button id="stopVoiceBtn" class="secondary" type="button">Stop voice</button>
+          <button id="addBtn" class="secondary wide" type="button">＋ Add to checklist</button>
+        </div>
+
+        <div id="voiceStatus" class="status" aria-live="polite"></div>
+      </article>
+
+      <aside class="card">
+        <h2>Voice settings</h2>
+        <div class="settings">
+          <div>
+            <label class="label" for="voiceSelect">French voice</label>
+            <select id="voiceSelect" aria-label="French voice"></select>
+          </div>
+
+          <div>
+            <label class="label" for="rateInput">Speaking speed</label>
+            <div class="range-line">
+              <input id="rateInput" type="range" min="0.55" max="1.15" step="0.05" value="0.80" />
+              <span id="rateValue" class="rate-value">0.80×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="privacy">
+          <span>🔒</span>
+          <span><strong>Core practice stays on your device.</strong> The browser’s built-in French voice and microphone are used. Nothing is uploaded by this page.</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>2. Record yourself</h2>
+
+      <div class="record-row">
+        <button id="recordBtn" class="primary wide" type="button">● Start recording</button>
+        <button id="stopRecordBtn" class="danger wide" type="button" disabled>■ Stop recording</button>
+      </div>
+
+      <div id="recordStatus" class="status" aria-live="polite">
+        Microphone access works after the page is published with HTTPS, such as GitHub Pages.
+      </div>
+
+      <audio id="userAudio" controls playsinline></audio>
+
+      <div class="compare-row">
+        <button id="compareBtn" class="secondary wide" type="button" disabled>⇄ Hear French, then me</button>
+        <button id="shadowBtn" class="secondary wide" type="button">3-second shadowing practice</button>
+        <button id="downloadBtn" class="secondary wide" type="button" disabled>↓ Save my recording</button>
+      </div>
+
+      <p class="status">
+        This page helps you compare by listening. It does not claim to give a perfect automatic accent score.
+      </p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-heading">
+        <div>
+          <h2 style="margin-bottom:4px">3. Practice checklist</h2>
+          <p>Saved automatically on this iPhone.</p>
+        </div>
+        <button id="clearDoneBtn" class="secondary" type="button">Clear finished</button>
+      </div>
+      <div id="phraseList" class="list"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Add to iPhone Home Screen</h2>
+      <details open>
+        <summary>GitHub Pages steps</summary>
+        <ol>
+          <li>Create a new GitHub repository.</li>
+          <li>Upload this file and keep its name as <strong>index.html</strong>.</li>
+          <li>Open <strong>Settings → Pages</strong>.</li>
+          <li>Choose <strong>Deploy from a branch</strong>, select <strong>main</strong> and <strong>/root</strong>, then save.</li>
+          <li>Open the GitHub Pages link in Safari.</li>
+          <li>Tap the Share button, then <strong>Add to Home Screen</strong>.</li>
+          <li>Open the new Home Screen icon and allow microphone access.</li>
+        </ol>
+      </details>
+    </section>
+
+    <footer>
+      French Pronunciation Coach • Single-file local web app
+    </footer>
+  </main>
+
+  <div id="countdown" class="countdown" aria-hidden="true">
+    <div id="countdownNumber" class="countdown-number">3</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+
+      const phraseInput = $("phraseInput");
+      const speakBtn = $("speakBtn");
+      const stopVoiceBtn = $("stopVoiceBtn");
+      const addBtn = $("addBtn");
+      const voiceSelect = $("voiceSelect");
+      const rateInput = $("rateInput");
+      const rateValue = $("rateValue");
+      const voiceStatus = $("voiceStatus");
+
+      const recordBtn = $("recordBtn");
+      const stopRecordBtn = $("stopRecordBtn");
+      const recordStatus = $("recordStatus");
+      const userAudio = $("userAudio");
+      const compareBtn = $("compareBtn");
+      const shadowBtn = $("shadowBtn");
+      const downloadBtn = $("downloadBtn");
+
+      const phraseList = $("phraseList");
+      const clearDoneBtn = $("clearDoneBtn");
+      const countdown = $("countdown");
+      const countdownNumber = $("countdownNumber");
+      const toast = $("toast");
+
+      const STORAGE_KEY = "french-pronunciation-coach.phrases.v1";
+      const SETTINGS_KEY = "french-pronunciation-coach.settings.v1";
+
+      let voices = [];
+      let phrases = loadPhrases();
+      let mediaRecorder = null;
+      let mediaStream = null;
+      let audioChunks = [];
+      let currentAudioBlob = null;
+      let currentAudioUrl = "";
+      let compareCancelled = false;
+      let toastTimer = null;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function setStatus(element, message, type = "") {
+        element.textContent = message;
+        element.className = "status" + (type ? " " + type : "");
+      }
+
+      function cleanText(value) {
+        return value.replace(/\s+/g, " ").trim();
+      }
+
+      function currentPhrase() {
+        return cleanText(phraseInput.value);
+      }
+
+      function loadPhrases() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function savePhrases() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(phrases));
+      }
+
+      function loadSettings() {
+        try {
+          return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function saveSettings() {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          rate: rateInput.value,
+          voiceURI: voiceSelect.value
+        }));
+      }
+
+      function escapeHTML(text) {
+        return text.replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char]));
+      }
+
+      function renderPhrases() {
+        if (!phrases.length) {
+          phraseList.innerHTML = '<div class="empty">Your saved French phrases will appear here.</div>';
+          return;
+        }
+
+        phraseList.innerHTML = phrases.map((item) => `
+          <article class="phrase-item ${item.done ? "done" : ""}" data-id="${item.id}">
+            <input class="phrase-check" type="checkbox" ${item.done ? "checked" : ""}
+              aria-label="Mark phrase finished" />
+            <div>
+              <div class="phrase-text" lang="fr">${escapeHTML(item.text)}</div>
+              <div class="mini">${item.done ? "Finished" : "Ready to practise"}</div>
+            </div>
+            <div class="item-actions">
+              <button class="icon-btn use-item" type="button" title="Use this phrase">↗</button>
+              <button class="icon-btn speak-item" type="button" title="Hear this phrase">▶</button>
+              <button class="icon-btn delete-item" type="button" title="Delete phrase">×</button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function addPhrase() {
+        const text = currentPhrase();
+        if (!text) {
+          setStatus(voiceStatus, "Paste or type a French phrase first.", "bad");
+          phraseInput.focus();
+          return;
+        }
+
+        const exists = phrases.some((item) => item.text.toLocaleLowerCase("fr") === text.toLocaleLowerCase("fr"));
+        if (exists) {
+          showToast("This phrase is already in your checklist.");
+          return;
+        }
+
+        phrases.unshift({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          text,
+          done: false,
+          createdAt: Date.now()
+        });
+
+        savePhrases();
+        renderPhrases();
+        showToast("Phrase added.");
+      }
+
+      function populateVoices() {
+        const allVoices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+        voices = allVoices
+          .filter((voice) => voice.lang && voice.lang.toLowerCase().startsWith("fr"))
+          .sort((a, b) => {
+            const aFR = a.lang.toLowerCase() === "fr-fr" ? 0 : 1;
+            const bFR = b.lang.toLowerCase() === "fr-fr" ? 0 : 1;
+            return aFR - bFR || a.name.localeCompare(b.name);
+          });
+
+        voiceSelect.innerHTML = "";
+
+        if (!voices.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "Default French voice";
+          voiceSelect.appendChild(option);
+          return;
+        }
+
+        voices.forEach((voice) => {
+          const option = document.createElement("option");
+          option.value = voice.voiceURI;
+          option.textContent = `${voice.name} — ${voice.lang}${voice.localService ? " • device" : ""}`;
+          voiceSelect.appendChild(option);
+        });
+
+        const saved = loadSettings();
+        if (saved.voiceURI && voices.some((voice) => voice.voiceURI === saved.voiceURI)) {
+          voiceSelect.value = saved.voiceURI;
+        } else {
+          const preferred =
+            voices.find((voice) => /Thomas|Amélie|Audrey|Marie|Paul|French/i.test(voice.name)) ||
+            voices.find((voice) => voice.lang.toLowerCase() === "fr-fr") ||
+            voices[0];
+
+          if (preferred) voiceSelect.value = preferred.voiceURI;
+        }
+      }
+
+      function getSelectedVoice() {
+        return voices.find((voice) => voice.voiceURI === voiceSelect.value) || voices[0] || null;
+      }
+
+      function speakText(text, options = {}) {
+        return new Promise((resolve, reject) => {
+          if (!("speechSynthesis" in window)) {
+            reject(new Error("Speech synthesis is not supported in this browser."));
+            return;
+          }
+
+          const cleaned = cleanText(text);
+          if (!cleaned) {
+            reject(new Error("Enter a French phrase first."));
+            return;
+          }
+
+          speechSynthesis.cancel();
+
+          const utterance = new SpeechSynthesisUtterance(cleaned);
+          utterance.lang = "fr-FR";
+          utterance.rate = Number(rateInput.value);
+          utterance.pitch = 1;
+          utterance.volume = 1;
+
+          const selected = getSelectedVoice();
+          if (selected) utterance.voice = selected;
+
+          utterance.onstart = () => {
+            if (!options.silentStatus) {
+              setStatus(voiceStatus, `Speaking with ${selected ? selected.name : "the default French voice"}…`, "good");
+            }
+          };
+
+          utterance.onend = () => {
+            if (!options.silentStatus) setStatus(voiceStatus, "Finished. Now record yourself and compare.");
+            resolve();
+          };
+
+          utterance.onerror = (event) => {
+            const error = new Error(event.error || "The voice could not play.");
+            if (!options.silentStatus) setStatus(voiceStatus, error.message, "bad");
+            reject(error);
+          };
+
+          speechSynthesis.speak(utterance);
+        });
+      }
+
+      async function speakCurrent() {
+        try {
+          await speakText(currentPhrase());
+        } catch (error) {
+          setStatus(voiceStatus, error.message, "bad");
+        }
+      }
+
+      function getSupportedMimeType() {
+        if (!window.MediaRecorder) return "";
+        const options = [
+          "audio/mp4",
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/ogg;codecs=opus"
+        ];
+        return options.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+      }
+
+      async function startRecording() {
+        const text = currentPhrase();
+        if (!text) {
+          setStatus(recordStatus, "Enter the phrase you want to practise first.", "bad");
+          phraseInput.focus();
+          return;
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          setStatus(recordStatus, "Audio recording is not supported in this browser.", "bad");
+          return;
+        }
+
+        try {
+          stopCurrentAudio();
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+
+          audioChunks = [];
+          const mimeType = getSupportedMimeType();
+          mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) audioChunks.push(event.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const finalType = mediaRecorder.mimeType || mimeType || "audio/mp4";
+            currentAudioBlob = new Blob(audioChunks, { type: finalType });
+
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(currentAudioBlob);
+            userAudio.src = currentAudioUrl;
+            userAudio.load();
+
+            compareBtn.disabled = false;
+            downloadBtn.disabled = false;
+            document.body.classList.remove("recording");
+            setStatus(recordStatus, "Recording ready. Listen to yourself or compare both versions.", "good");
+
+            if (mediaStream) {
+              mediaStream.getTracks().forEach((track) => track.stop());
+              mediaStream = null;
+            }
+          };
+
+          mediaRecorder.onerror = (event) => {
+            setStatus(recordStatus, "Recording error: " + (event.error?.message || "unknown error"), "bad");
+          };
+
+          mediaRecorder.start();
+          recordBtn.disabled = true;
+          stopRecordBtn.disabled = false;
+          document.body.classList.add("recording");
+          recordBtn.innerHTML = '<span class="recording-light"></span> Recording…';
+          setStatus(recordStatus, "Recording now. Say the French phrase naturally.", "good");
+        } catch (error) {
+          setStatus(
+            recordStatus,
+            error.name === "NotAllowedError"
+              ? "Microphone permission was denied. Open iPhone Settings → Safari → Microphone and allow access."
+              : "Could not start the microphone: " + error.message,
+            "bad"
+          );
+        }
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+        recordBtn.disabled = false;
+        stopRecordBtn.disabled = true;
+        recordBtn.textContent = "● Start recording";
+      }
+
+      function stopCurrentAudio() {
+        compareCancelled = true;
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        userAudio.pause();
+        userAudio.currentTime = 0;
+      }
+
+      function playUserRecording() {
+        return new Promise((resolve, reject) => {
+          if (!currentAudioUrl) {
+            reject(new Error("Record your voice first."));
+            return;
+          }
+
+          userAudio.currentTime = 0;
+
+          const cleanup = () => {
+            userAudio.removeEventListener("ended", onEnded);
+            userAudio.removeEventListener("error", onError);
+          };
+
+          const onEnded = () => {
+            cleanup();
+            resolve();
+          };
+
+          const onError = () => {
+            cleanup();
+            reject(new Error("Your recording could not be played."));
+          };
+
+          userAudio.addEventListener("ended", onEnded);
+          userAudio.addEventListener("error", onError);
+
+          const playPromise = userAudio.play();
+          if (playPromise) {
+            playPromise.catch((error) => {
+              cleanup();
+              reject(error);
+            });
+          }
+        });
+      }
+
+      async function compareBoth() {
+        if (!currentPhrase()) {
+          setStatus(recordStatus, "Enter a French phrase first.", "bad");
+          return;
+        }
+        if (!currentAudioUrl) {
+          setStatus(recordStatus, "Record yourself first.", "bad");
+          return;
+        }
+
+        compareCancelled = false;
+        compareBtn.disabled = true;
+        setStatus(recordStatus, "First: French voice. Then: your recording.", "good");
+
+        try {
+          await speakText(currentPhrase(), { silentStatus: true });
+          if (compareCancelled) return;
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          if (compareCancelled) return;
+          await playUserRecording();
+          if (!compareCancelled) setStatus(recordStatus, "Comparison finished. Repeat until the rhythm feels close.");
+        } catch (error) {
+          setStatus(recordStatus, error.message, "bad");
+        } finally {
+          compareBtn.disabled = !currentAudioUrl;
+        }
+      }
+
+      async function runCountdown() {
+        countdown.classList.add("show");
+        countdown.setAttribute("aria-hidden", "false");
+
+        for (let number = 3; number >= 1; number--) {
+          countdownNumber.textContent = number;
+          await new Promise((resolve) => setTimeout(resolve, 760));
+        }
+
+        countdownNumber.textContent = "Speak";
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        countdown.classList.remove("show");
+        countdown.setAttribute("aria-hidden", "true");
+      }
+
+      async function shadowPractice() {
+        if (!currentPhrase()) {
+          setStatus(recordStatus, "Enter a French phrase first.", "bad");
+          return;
+        }
+
+        stopCurrentAudio();
+        setStatus(recordStatus, "Listen closely. You will get three seconds to prepare.", "good");
+
+        try {
+          await speakText(currentPhrase(), { silentStatus: true });
+          await runCountdown();
+          await startRecording();
+        } catch (error) {
+          setStatus(recordStatus, error.message, "bad");
+        }
+      }
+
+      function downloadRecording() {
+        if (!currentAudioBlob || !currentAudioUrl) return;
+        const extension = currentAudioBlob.type.includes("webm")
+          ? "webm"
+          : currentAudioBlob.type.includes("ogg")
+            ? "ogg"
+            : "m4a";
+
+        const link = document.createElement("a");
+        link.href = currentAudioUrl;
+        link.download = `french-practice-${new Date().toISOString().slice(0, 10)}.${extension}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      speakBtn.addEventListener("click", speakCurrent);
+
+      stopVoiceBtn.addEventListener("click", () => {
+        stopCurrentAudio();
+        setStatus(voiceStatus, "Playback stopped.");
+      });
+
+      addBtn.addEventListener("click", addPhrase);
+
+      rateInput.addEventListener("input", () => {
+        rateValue.textContent = Number(rateInput.value).toFixed(2) + "×";
+        saveSettings();
+      });
+
+      voiceSelect.addEventListener("change", saveSettings);
+
+      recordBtn.addEventListener("click", startRecording);
+      stopRecordBtn.addEventListener("click", stopRecording);
+      compareBtn.addEventListener("click", compareBoth);
+      shadowBtn.addEventListener("click", shadowPractice);
+      downloadBtn.addEventListener("click", downloadRecording);
+
+      phraseInput.addEventListener("input", () => {
+        if (speechSynthesis.speaking) speechSynthesis.cancel();
+      });
+
+      clearDoneBtn.addEventListener("click", () => {
+        const doneCount = phrases.filter((item) => item.done).length;
+        if (!doneCount) {
+          showToast("No finished phrases to clear.");
+          return;
+        }
+        phrases = phrases.filter((item) => !item.done);
+        savePhrases();
+        renderPhrases();
+        showToast("Finished phrases cleared.");
+      });
+
+      phraseList.addEventListener("change", (event) => {
+        const itemElement = event.target.closest(".phrase-item");
+        if (!itemElement || !event.target.classList.contains("phrase-check")) return;
+
+        const item = phrases.find((phrase) => phrase.id === itemElement.dataset.id);
+        if (!item) return;
+
+        item.done = event.target.checked;
+        savePhrases();
+        renderPhrases();
+      });
+
+      phraseList.addEventListener("click", async (event) => {
+        const itemElement = event.target.closest(".phrase-item");
+        if (!itemElement) return;
+
+        const item = phrases.find((phrase) => phrase.id === itemElement.dataset.id);
+        if (!item) return;
+
+        if (event.target.closest(".use-item")) {
+          phraseInput.value = item.text;
+          phraseInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          phraseInput.focus();
+          showToast("Phrase loaded.");
+        }
+
+        if (event.target.closest(".speak-item")) {
+          try {
+            await speakText(item.text);
+          } catch (error) {
+            setStatus(voiceStatus, error.message, "bad");
+          }
+        }
+
+        if (event.target.closest(".delete-item")) {
+          phrases = phrases.filter((phrase) => phrase.id !== item.id);
+          savePhrases();
+          renderPhrases();
+          showToast("Phrase deleted.");
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (speechSynthesis.speaking) speechSynthesis.cancel();
+          if (mediaRecorder && mediaRecorder.state !== "inactive") stopRecording();
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+        if (mediaStream) mediaStream.getTracks().forEach((track) => track.stop());
+      });
+
+      const savedSettings = loadSettings();
+      if (savedSettings.rate) rateInput.value = savedSettings.rate;
+      rateValue.textContent = Number(rateInput.value).toFixed(2) + "×";
+
+      if ("speechSynthesis" in window) {
+        populateVoices();
+        speechSynthesis.onvoiceschanged = populateVoices;
+        setTimeout(populateVoices, 250);
+      } else {
+        speakBtn.disabled = true;
+        setStatus(voiceStatus, "This browser does not support text-to-speech.", "bad");
+      }
+
+      renderPhrases();
+    })();
+  </script>
+</body>
+</html>
